@@ -21,10 +21,10 @@ jobs:
     steps:
       - name: Install git
         run: dnf -y install git
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build libfprint and fprintd RPMs
         run: scripts/build-rpms.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: rpms-fc${{ matrix.fedora }}
           path: out/*.rpm
