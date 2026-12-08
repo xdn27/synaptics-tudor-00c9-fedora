@@ -1,0 +1,41 @@
+name: Build RPMs
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rpms:
+    strategy:
+      fail-fast: false
+      matrix:
+        fedora: ['45']
+    runs-on: ubuntu-latest
+    container: fedora:${{ matrix.fedora }}
+    steps:
+      - name: Install git
+        run: dnf -y install git
+      - uses: actions/checkout@v4
+      - name: Build libfprint and fprintd RPMs
+        run: scripts/build-rpms.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpms-fc${{ matrix.fedora }}
+          path: out/*.rpm
+      - name: Attach RPMs to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dnf -y install gh
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" \
+                 --title "$GITHUB_REF_NAME" --notes "RPMs for Fedora, built by CI. See README."
+          gh release upload "$GITHUB_REF_NAME" out/*.rpm --clobber -R "$GITHUB_REPOSITORY"
