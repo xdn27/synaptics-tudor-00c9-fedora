@@ -54,7 +54,26 @@ The driver also lists `00be 00d1 00d6 00d8 00e7 00e9 00eb 00f3 0169`. Only
 
 ## Install
 
-### From the release RPMs
+### From COPR (recommended)
+
+```
+sudo dnf copr enable xdn27/synaptics-tudor-00c9
+sudo dnf upgrade libfprint fprintd fprintd-pam
+sudo authselect enable-feature with-fingerprint && sudo authselect apply-changes
+```
+
+Packages are built for Fedora 45 and 44 at
+[copr.fedorainfracloud.org/coprs/xdn27/synaptics-tudor-00c9](https://copr.fedorainfracloud.org/coprs/xdn27/synaptics-tudor-00c9/).
+Updates arrive through `dnf`. Only Fedora 45 has been tested with real hardware.
+
+Then, as your normal user:
+
+```
+fprintd-enroll -f right-index-finger   # touch and lift repeatedly, moving the finger a little each time
+fprintd-verify
+```
+
+### From the GitHub release RPMs
 
 ```
 git clone https://github.com/xdn27/synaptics-tudor-00c9-fedora
@@ -63,13 +82,8 @@ sudo scripts/install.sh
 ```
 
 The script downloads the RPMs for your Fedora release from the latest GitHub
-release, installs them, and turns on `with-fingerprint` in authselect. Then,
-as your normal user:
-
-```
-fprintd-enroll -f right-index-finger   # touch and lift repeatedly, moving the finger a little each time
-fprintd-verify
-```
+release, installs them, and turns on `with-fingerprint` in authselect. Then
+enroll as shown above.
 
 ### Build the RPMs yourself
 
@@ -86,7 +100,8 @@ sudo scripts/install.sh ./out
 sudo scripts/restore.sh
 ```
 
-This runs `dnf distro-sync` back to Fedora's own packages.
+This disables the COPR repo (if enabled) and runs `dnf distro-sync` back to
+Fedora's own packages.
 
 ## Things to know
 
@@ -145,6 +160,7 @@ Repo ini membuat sensor sidik jari Synaptics Tudor `06cb:00c9` (mis. HP ENVY
 x360 13-ar) berfungsi di Fedora untuk login dan `sudo`. Isinya paket RPM
 dari driver komunitas `synatlsmoc` (vojtapl/libfprint), ditambah `fprintd`
 yang menyimpan kunci pairing sensor. Cek sensor dengan `scripts/probe.py`,
-pasang dengan `sudo scripts/install.sh`, lalu daftarkan jari dengan
+pasang dengan `sudo dnf copr enable xdn27/synaptics-tudor-00c9` lalu
+`sudo dnf upgrade libfprint fprintd fprintd-pam` (atau `sudo scripts/install.sh`), lalu daftarkan jari dengan
 `fprintd-enroll`. Untuk kembali ke paket bawaan Fedora, jalankan
 `sudo scripts/restore.sh`.
