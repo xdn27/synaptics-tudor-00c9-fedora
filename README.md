@@ -113,6 +113,14 @@ This runs `dnf distro-sync` back to Fedora's own packages.
 Has it worked on other hardware? Open an issue with the `probe.py` output
 (remove the serial).
 
+## Upstream status
+
+The goal is for this repository to become unnecessary. Open contributions:
+
+- [vojtapl/libfprint#11](https://github.com/vojtapl/libfprint/issues/11): `06cb:00c9` test report
+- [vojtapl/libfprint#10](https://github.com/vojtapl/libfprint/pull/10): adds the fixed fprintd patch the README links to
+- [Dorten8/hp-envy-x360-13-ar0xxx-linux#1](https://github.com/Dorten8/hp-envy-x360-13-ar0xxx-linux/pull/1): fixes the storage path and uninitialised free in that repo's copy of the patch
+
 ## Credits
 
 - [vojtapl/libfprint](https://github.com/vojtapl/libfprint): the
